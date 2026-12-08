@@ -1,0 +1,468 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model logistics_hubs {
+  id                Int            @id @default(autoincrement())
+  name              String         @unique @db.VarChar
+  type_hub          String         @db.VarChar
+  cologne           String         @db.VarChar
+  street_and_number String         @db.VarChar
+  crosse            String         @db.VarChar
+  status            String         @db.VarChar
+  coordinates       String         @db.VarChar
+  id_place_shelter  Int?
+  place_shelter     place_shelter? @relation(fields: [id_place_shelter], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  work_force        work_force[]
+}
+
+model boos_to_user_on_sci {
+  id             Int @id @default(autoincrement())
+  id_user_on_sci Int
+  id_user_boos   Int
+  subordinate user_on_sci @relation("boos_to_user_on_sci_id_user_on_sciTouser_on_sci", fields: [id_user_on_sci], references: [id], onDelete: Cascade)
+  boss user_on_sci @relation("boos_to_user_on_sci_id_user_boosTouser_on_sci", fields: [id_user_boos], references: [id], onDelete: Cascade)
+
+  @@unique([id_user_on_sci, id_user_boos])
+}
+
+model calendar_events {
+  id                 Int      @id @default(autoincrement())
+  name               String   @db.VarChar
+  who_can_see_it     String   @db.VarChar
+  tipe_to_event      String   @db.VarChar
+  recurrency         String   @db.VarChar
+  estatus            String   @db.VarChar
+  is_autorized       String   @db.VarChar
+  who_autorisated    String?  @db.VarChar
+  date_to_start      DateTime @db.Date
+  date_to_conclution DateTime @db.Date
+  notes              String?  @db.VarChar
+}
+
+model colognes {
+  id   Int     @id @default(autoincrement())
+  zone String? @db.VarChar(100)
+  name String? @unique @db.VarChar(150)
+}
+
+model corporation {
+  id                       Int                        @id @default(autoincrement())
+  name                     String?                    @db.VarChar
+  acronym                  String?                    @db.VarChar
+  corporation_headquarters corporation_headquarters[]
+}
+
+model corporation_headquarters {
+  id              Int               @id @default(autoincrement())
+  id_headquarters Int?
+  id_corporation  Int?
+  corporation     corporation?      @relation(fields: [id_corporation], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  headquarters    headquarters?     @relation(fields: [id_headquarters], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  resource_on_sci resource_on_sci[]
+
+  @@unique([id_headquarters, id_corporation])
+}
+
+model damages {
+  id                 Int      @id @default(autoincrement())
+  driver_id          Int
+  vehicle_id         Int
+  damage_event       String   @db.VarChar
+  where_is_damage    String   @db.VarChar
+  photo_damage       String?  @db.VarChar
+  damage_description String   @db.VarChar
+  type_to_damage     String   @db.VarChar
+  date_to_register   DateTime @db.Date
+  vehicles           vehicles @relation(fields: [vehicle_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model disturbing_phenomens {
+  id          Int     @id @default(autoincrement())
+  name        String? @unique @db.VarChar
+  description String  @db.VarChar
+  sci         sci[]
+}
+
+model employees {
+  id              Int        @id @default(autoincrement())
+  id_user         Int        @unique
+  id_work_shift   Int
+  type_position   String?    @db.VarChar
+  position        String     @db.VarChar
+  start_date      DateTime   @db.Date
+  employee_number String     @unique @db.VarChar
+  users           users      @relation(fields: [id_user], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  work_shift      work_shift @relation(fields: [id_work_shift], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model guests {
+  id          Int     @id @default(autoincrement())
+  id_user     Int     @unique
+  corporation String? @db.VarChar
+  users       users   @relation(fields: [id_user], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model headquarters {
+  id                       Int                        @id @default(autoincrement())
+  name                     String?                    @db.VarChar
+  acronym                  String?                    @db.VarChar
+  corporation_headquarters corporation_headquarters[]
+}
+
+model history_place_shelter {
+  id                                                                       Int           @id @default(autoincrement())
+  id_tool                                                                  Int
+  id_user_change                                                           Int
+  id_last_place_shelter                                                    Int
+  id_new_place_shelter                                                     Int
+  date_to_change                                                           DateTime      @db.Date
+  place_shelter_history_place_shelter_id_last_place_shelterToplace_shelter place_shelter @relation("history_place_shelter_id_last_place_shelterToplace_shelter", fields: [id_last_place_shelter], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  place_shelter_history_place_shelter_id_new_place_shelterToplace_shelter  place_shelter @relation("history_place_shelter_id_new_place_shelterToplace_shelter", fields: [id_new_place_shelter], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  tools                                                                    tools         @relation(fields: [id_tool], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model location_operatives_on_sci {
+  id                                  Int                               @id @default(autoincrement())
+  id_sci                              Int
+  id_operative_instalation_or_brigade Int?
+  ubication                           String?                           @db.VarChar
+  note                                String?                           @db.VarChar
+  operative_instalation_or_brigade    operative_instalation_or_brigade? @relation(fields: [id_operative_instalation_or_brigade], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  user_on_sci                         user_on_sci[]
+}
+
+model logs_services {
+  id          Int     @id @default(autoincrement())
+  id_user     Int
+  id_service  Int
+  old_data    String? @db.VarChar
+  new_data    String  @db.VarChar
+  date_change String  @db.VarChar
+}
+
+model operative_instalation_or_brigade {
+  id                          Int                           @id @default(autoincrement())
+  is_instalation              Boolean
+  name_or_assignment          String                        @unique @db.VarChar
+  acronym                     String                        @unique @db.VarChar
+  icon                        String?                       @db.VarChar
+  location_operatives_on_sci location_operatives_on_sci[]
+}
+
+model personal_on_a_service {
+  id                  Int     @id @default(autoincrement())
+  id_service          Int
+  id_user             Int
+  position_on_service String? @db.VarChar
+  services services @relation(fields: [id_service], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users    users    @relation(fields: [id_user], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model personal_on_a_workforce {
+  id                     Int         @id @default(autoincrement())
+  id_work_force          Int?
+  id_user                Int?
+  position_on_work_force String?     @db.VarChar
+  work_force             work_force? @relation(fields: [id_work_force], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users                  users?      @relation(fields: [id_user], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model place_shelter {
+  id                                                                               Int                     @id @default(autoincrement())
+  type                                                                             String?                 @db.VarChar
+  logistics_hubs                                                                   logistics_hubs[]
+  history_place_shelter_history_place_shelter_id_last_place_shelterToplace_shelter history_place_shelter[] @relation("history_place_shelter_id_last_place_shelterToplace_shelter")
+  history_place_shelter_history_place_shelter_id_new_place_shelterToplace_shelter  history_place_shelter[] @relation("history_place_shelter_id_new_place_shelterToplace_shelter")
+  tools                                                                            tools[]
+  vehicles                                                                         vehicles?
+}
+
+model position_from_sci {
+  id             Int     @id @default(autoincrement())
+  name           String? @db.VarChar
+  acronym        String? @db.VarChar
+  responsability String? @db.VarChar
+  description    String? @db.VarChar
+}
+
+model preference {
+  id                    Int     @id @default(autoincrement())
+  id_user               Int?
+  name_s                String? @db.VarChar
+  last_name_s           String? @db.VarChar
+  style_colorimetry_app Int?
+  sex_visibility        String? @db.VarChar
+}
+
+model resource_on_sci {
+  id                             Int                         @id @default(autoincrement())
+  id_sci                         Int
+  id_corporation_headquarters    Int
+  id_location_operatives_on_sci  Int
+  type_resource                  String?                     @db.VarChar
+  name_or_number                 String                      @db.VarChar
+  description                    String                      @db.VarChar
+  corporation_headquarters       corporation_headquarters    @relation(fields: [id_corporation_headquarters], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model sci {
+  id                     Int                  @id @default(autoincrement())
+  name                   String               @unique @db.VarChar
+  id_disturbing_phenomen Int
+  description            String?              @db.VarChar
+  ubication              String               @db.VarChar
+  date_to_start          DateTime             @db.Date
+  date_to_close          DateTime?            @db.Date
+  time_to_start          DateTime             @db.Time(6)
+  time_to_close          DateTime?            @db.Time(6)
+  status                 String?              @db.VarChar
+  disturbing_phenomens   disturbing_phenomens @relation(fields: [id_disturbing_phenomen], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model sci_logs {
+  id            Int     @id @default(autoincrement())
+  id_user       Int?
+  id_sci        Int
+  before_change String? @db.VarChar
+  after_change  String? @db.VarChar
+  users         users?  @relation(fields: [id_user], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model services {
+  id                     Int               @id @default(autoincrement())
+  user_id                Int
+  vehicle_id             Int
+  kilometers             Int
+  id_cologne             Int?
+  id_type_service        Int?
+  folio                  String?           @db.VarChar
+  stret                  String?           @db.VarChar
+  crossing               String?           @db.VarChar
+  reporter               String?           @db.VarChar
+  phone_reporter         String?           @db.VarChar
+  close_type             String?           @db.VarChar
+  general_and_conclusion String?           @db.VarChar
+  close_kilometers       Int?
+  kilometers_traveled    Int?
+  status                 String            @db.VarChar
+  date_to_open           DateTime          @db.Date
+  date_to_close          DateTime?         @db.Date
+  time_to_open           DateTime          @db.Time(6)
+  time_to_close          DateTime?         @db.Time(6)
+  summary                String?           @db.VarChar
+  type_to_services       type_to_services? @relation(fields: [id_type_service], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  vehicles               vehicles          @relation(fields: [vehicle_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  personal_on_a_service  personal_on_a_service[]
+}
+
+model strategyes_tactics_notes_objetives_on_sci {
+  id         Int      @id @default(autoincrement())
+  id_sci     Int
+  type_note  String?  @db.VarChar
+  data_text  String   @db.VarChar
+  priority   String   @db.VarChar
+  time_added DateTime @db.Time(6)
+  date_added DateTime @db.Date
+}
+
+model tools {
+  id                    Int                     @id @default(autoincrement())
+  id_type               Int
+  name                  String                  @db.VarChar
+  description           String                  @db.VarChar
+  cover_image           String                  @db.VarChar
+  date_register         DateTime                @db.Date
+  status                String                  @db.VarChar
+  id_place_shelter      Int?
+  history_place_shelter history_place_shelter[]
+  place_shelter         place_shelter?          @relation(fields: [id_place_shelter], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  type_tool_equipment   type_tool_equipment     @relation(fields: [id_type], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  tools_logs            tools_logs[]
+}
+
+model tools_logs {
+  id       Int    @id @default(autoincrement())
+  id_tools Int?
+  id_user  Int?
+  data     Json?  @db.Json
+  tools    tools? @relation(fields: [id_tools], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model type_to_services {
+  id            Int        @id @default(autoincrement())
+  national_code Int        @unique
+  name          String     @unique @db.VarChar
+  services      services[]
+}
+
+model type_to_vehicle {
+  id           Int        @id @default(autoincrement())
+  type         String     @unique @db.VarChar
+  image        String     @db.VarChar
+  operative    Int?
+  in_operative Int?
+  vehicles     vehicles[]
+}
+
+model type_tool_equipment {
+  id                     Int     @id @default(autoincrement())
+  cover_image            String? @db.VarChar
+  name                   String? @unique @db.VarChar
+  on_inventory_active    Int?
+  on_inventory_in_active Int?
+  tools                  tools[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model user_on_sci {
+  id                                                    Int                          @id @default(autoincrement())
+  id_user                                               Int
+  id_sci                                                Int
+  id_position                                           Int
+  id_installation_or_brigade_assignament                Int?
+  status                                                String?                      @db.VarChar
+  bosses boos_to_user_on_sci[] @relation("boos_to_user_on_sci_id_user_on_sciTouser_on_sci")
+  subordinates boos_to_user_on_sci[] @relation("boos_to_user_on_sci_id_user_boosTouser_on_sci")
+  location_operatives_on_sci                           location_operatives_on_sci? @relation(fields: [id_installation_or_brigade_assignament], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  users                                                 users                        @relation(fields: [id_user], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model users {
+  id                      Int               @id @default(autoincrement())
+  first_name              String            @db.VarChar
+  second_name             String?           @db.VarChar
+  last_name               String            @db.VarChar
+  second_last_name        String?           @db.VarChar
+  status_now              String?           @db.VarChar
+  blood_group             String?           @db.VarChar
+  blood_rh_factor         String?           @db.VarChar
+  social_security_number  String?           @db.VarChar
+  phone                   String            @db.VarChar
+  email                   String            @unique @db.VarChar
+  emergency_contact_name  String            @db.VarChar
+  emergency_contact_phone String            @db.VarChar
+  type_user               String            @db.VarChar
+  birthdate               DateTime          @db.Date
+  employees               employees?
+  guests                  guests?
+  valiza_ubication        valiza_ubication?
+  personal_on_a_service   personal_on_a_service[]
+  personal_on_a_workforce personal_on_a_workforce[]
+  sci_logs                sci_logs[]
+  user_on_sci             user_on_sci[]
+}
+
+model valiza_ubication {
+  id                Int     @id @default(autoincrement())
+  id_user           Int     @unique
+  last_localization String? @db.VarChar
+  last_time         String? @db.VarChar
+  status            String? @db.VarChar
+  users             users   @relation(fields: [id_user], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model vehicle_logs {
+  id                            Int       @id @default(autoincrement())
+  vehicle_id                    Int
+  driver_id                     Int
+  luz_delantera_alta            String    @db.VarChar
+  luz_delantera_baja            String    @db.VarChar
+  luces_de_emergencia           String    @db.VarChar
+  luces_neblineros              String    @db.VarChar
+  luz_direccional               String    @db.VarChar
+  luz_de_freno                  String    @db.VarChar
+  luz_de_reversa                String    @db.VarChar
+  luces_del_tanque_cisterna     String    @db.VarChar
+  luces_interior_cabina         String    @db.VarChar
+  motor_adicional               String    @db.VarChar
+  estado_de_tablero_indicadores String    @db.VarChar
+  elevadores_de_cristales       String    @db.VarChar
+  espejos_lateral_derecho       String    @db.VarChar
+  espejos_lateral_izquierdo     String    @db.VarChar
+  espejo_retrovisor             String    @db.VarChar
+  cristal_parabrisas            String    @db.VarChar
+  cristal_medallon              String    @db.VarChar
+  cristal_de_puertas            String    @db.VarChar
+  gato_hidraulico               String    @db.VarChar
+  herramientas_cambio_de_ruedas String    @db.VarChar
+  bocina_de_sonoros             String    @db.VarChar
+  modulo_luminosos_sonoros      String    @db.VarChar
+  torreta                       String    @db.VarChar
+  cinturones_de_seguridad       String    @db.VarChar
+  limpia_parabrisas             String    @db.VarChar
+  poliza_seguro                 String    @db.VarChar
+  tarjeta_circulacion           String    @db.VarChar
+  tapon_tanque_combustible      String    @db.VarChar
+  tapon_aceite                  String    @db.VarChar
+  tapon_agua                    String    @db.VarChar
+  nivel_aceite_motor            String    @db.VarChar
+  nivel_aceite_transmision      String    @db.VarChar
+  nivel_agua_radiador           String    @db.VarChar
+  nivel_liquido_frenos          String    @db.VarChar
+  llanta_delantera_derecha      String    @db.VarChar
+  llanta_delantera_izquierda    String    @db.VarChar
+  llanta_trasera_derecha        String    @db.VarChar
+  llanta_trasera_izquierda      String    @db.VarChar
+  llanta_repuesto               String    @db.VarChar
+  fecha_registro                DateTime? @default(now()) @db.Timestamp(6)
+  llaves_encendido              String    @db.VarChar
+  switch_encendido              String    @db.VarChar
+  bateria                       String    @db.VarChar
+  postes_terminales_bateria     String    @db.VarChar
+  vehicles                      vehicles  @relation(fields: [vehicle_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model vehicles {
+  id                     Int             @id @default(autoincrement())
+  number_unit            Int             @unique
+  id_type                Int
+  cover_img              String          @db.VarChar
+  left_img               String          @db.VarChar
+  up_img                 String          @db.VarChar
+  front_img              String          @db.VarChar
+  back_img               String          @db.VarChar
+  kilometers             Float
+  kilometers_to_service  Float
+  date_register          DateTime        @db.Date
+  vehicle_license_plates String          @db.VarChar
+  status                 String          @db.VarChar
+  model                  String          @db.VarChar
+  card_brand             String          @db.VarChar
+  id_place_shelter       Int             @unique
+  damages                damages[]
+  services               services[]
+  vehicle_logs           vehicle_logs[]
+  place_shelter          place_shelter   @relation(fields: [id_place_shelter], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  type_to_vehicle        type_to_vehicle @relation(fields: [id_type], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  work_force             work_force[]
+}
+
+model work_force {
+  id              Int       @id @default(autoincrement())
+  id_work_shift   Int
+  id_logistics_hubs     Int?
+  id_vehicle      Int?
+  date_work_shift DateTime  @db.Date
+  notes           String?   @db.VarChar
+  logistics_hubs            logistics_hubs?     @relation(fields: [id_logistics_hubs], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  vehicles        vehicles? @relation(fields: [id_vehicle], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  personal_on_a_workforce personal_on_a_workforce[]
+}
+
+model work_shift {
+  id                    Int         @id @default(autoincrement())
+  name                  String      @db.VarChar
+  operative_personal    Int?
+  in_operative_personal Int?
+  workday               String      @db.VarChar
+  time_start            DateTime    @db.Time(6)
+  working_time          DateTime    @db.Time(6)
+  employees             employees[]
+}

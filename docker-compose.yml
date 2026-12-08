@@ -1,0 +1,14 @@
+version: "3.8"
+services:
+  backend:
+    build: .
+    container_name: rusoit-api
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./certs:/certs
+    environment:
+      - DATABASE_URL=postgresql://postgres:postgres@host.docker.internal:6543/rusoit?schema=public
+      - JWT_PRIVATE_KEY=/certs/jwtRS256.key
+      - JWT_PUBLIC_KEY=/certs/jwtRS256.key.pub
+      - PORT=3000

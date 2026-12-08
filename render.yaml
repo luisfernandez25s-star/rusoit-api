@@ -1,0 +1,39 @@
+# Blueprint de Render para rusoit-api (NestJS + Prisma + PostgreSQL)
+# La base de datos ya existe en Render (rusoit_bd), por eso solo se declara el web service.
+services:
+  - type: web
+    name: rusoit-api
+    runtime: node
+    region: oregon            # misma región que tu Postgres (oregon-postgres.render.com)
+    plan: free                # usa starter si no quieres que se "duerma" tras 15 min
+    buildCommand: npm install -g pnpm && pnpm install --frozen-lockfile --prod=false && pnpm exec prisma generate && pnpm build
+    startCommand: node dist/main
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: 22
+      - key: NODE_ENV
+        value: production
+      - key: JWT_PRIVATE_KEY
+        value: /etc/secrets/jwtRS256.key      # Secret File creado en el dashboard
+      - key: JWT_PUBLIC_KEY
+        value: /etc/secrets/jwtRS256.key.pub  # Secret File creado en el dashboard
+      - key: DATABASE_URL
+        sync: false     # Internal Database URL de tu Postgres en Render
+      - key: PUBLIC_API_URL
+        sync: false     # https://rusoit-api.onrender.com
+      - key: CORS_ORIGINS
+        sync: false     # orígenes web extra, separados por coma (opcional)
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: SMTP_FROM
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
